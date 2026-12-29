@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RADIOAFICIÓN · ARCADE 1985 · TP FINAL</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   SUPERNOVA ARCADE ·  retro + efectos 
+   ═══════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --black:   #050a05;
+  --green:   #00ff41;
+  --green2:  #00cc33;
+  --green3:  #008822;
+  --amber:   #ffb000;
+  --amber2:  #cc8800;
+  --cyan:    #00ffff;
+  --magenta: #ff00ff;
+  --red:     #ff2020;
+  --white:   #e8ffe8;
+  --dim:     #1a3a1a;
+  --dim2:    #0a1a0a;
+  --px: 'Press Start 2P', monospace;
+  --vt: 'VT323', monospace;
+  --base: 18px;
+}
+html { background: #000; }
+body {
+  background: var(--black);
+  color: var(--green);
+  font-family: var(--vt);
+  font-size: var(--base);
+  min-height: 100vh;
+  overflow-x: hidden;
+  text-shadow: 0 0 4px rgba(0,255,65,.6);
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.35) 2px, rgba(0,0,0,.35) 4px);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 9997; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.7) 100%);
+}
+@keyframes flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.88} 94%{opacity:1} 97%{opacity:.93} }
+#crt { animation: flicker 7s ease-in-out infinite; }
+#crt {
+  position: relative; z-index: 10;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+  min-height: 100vh;
+}
+.screen {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.screen.active {
+  display: block;
+  animation: fadeIn 0.4s ease forwards;
+}
+@keyframes fadeIn { 0%{opacity:0;transform:scale(.98)} 100%{opacity:1;transform:scale(1)} }
+
+/* ─── MENU ─── */
+.menu-top {
+  text-align: center;
+  padding: 2rem 0 1.5rem;
+  border-bottom: 3px solid var(--green3);
+  margin-bottom: 1.8rem;
+  position: relative;
+  z-index: 2;
+}
+#particles-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.menu-badge {
+  font-family: var(--vt);
+  font-size: 1.3rem;
+  letter-spacing: .3em;
+  color: var(--amber);
+  margin-bottom: 8px;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+.menu-logo {
+  font-family: var(--px);
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  color: var(--green);
+  line-height: 1.4;
+  text-shadow: 0 0 15px var(--green), 0 0 45px rgba(0,255,65,.4);
+  margin-bottom: 8px;
+  letter-spacing: .08em;
+  animation: textScan 4s linear infinite;
+}
+.menu-sub {
+  font-family: var(--vt);
+  font-size: 1.8rem;
+  color: var(--amber);
+  letter-spacing: .15em;
+  margin-bottom: 6px;
+  text-shadow: 0 0 10px rgba(255,176,0,.4);
+}
+.menu-author {
+  font-family: var(--vt);
+  font-size: 1.3rem;
+  color: var(--green3);
+  letter-spacing: .08em;
+}
+.sound-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: transparent;
+  border: 2px solid var(--green3);
+  color: var(--green3);
+  font-size: 1.8rem;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: var(--vt);
+  transition: .2s;
+  z-index: 5;
+}
+.sound-toggle:hover { border-color: var(--green); color: var(--green); box-shadow: 0 0 16px rgba(0,255,65,.3); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.insert-coin {
+  font-family: var(--px);
+  font-size: 1.2rem;
+  color: var(--cyan);
+  text-align: center;
+  margin: 1.5rem 0;
+  animation: blink 1s step-end infinite, pulseGlow 2s ease-in-out infinite;
+  text-shadow: 0 0 12px var(--cyan);
+}
+.stat-row {
+  display: flex; gap: 14px; margin-bottom: 1.8rem;
+}
+.stat-box {
+  flex: 1;
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 12px 10px;
+  text-align: center;
+  transition: .3s;
+}
+.stat-box:hover { border-color: var(--green); box-shadow: 0 0 20px rgba(0,255,65,.15); }
+.stat-n {
+  font-family: var(--px);
+  font-size: 1.8rem;
+  color: var(--amber);
+  text-shadow: 0 0 12px var(--amber);
+  display: block; margin-bottom: 6px;
+}
+.stat-l {
+  font-family: var(--vt);
+  font-size: 1.1rem;
+  color: var(--green3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.menu-btns { display: flex; flex-direction: column; gap: 14px; }
+.mbtn {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 24px;
+  background: var(--dim2);
+  border: 3px solid;
+  cursor: pointer;
+  font-family: var(--px);
+  font-size: 1.05rem;
+  letter-spacing: .06em;
+  transition: all .2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.mbtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,.05), transparent);
+  transform: translateX(-100%);
+  transition: .5s;
+}
+.mbtn:hover::after { transform: translateX(100%); }
+.mbtn:hover { transform: scale(1.02); box-shadow: 0 0 30px rgba(0,255,65,.2); }
+.mbtn:active { transform: scale(.97); }
+.mbtn-icon { font-size: 2.2rem; flex-shrink: 0; }
+.mbtn-label { flex: 1; }
+.mbtn-pts { font-family: var(--vt); font-size: 1.3rem; opacity: .7; }
+.mb-green { border-color: var(--green); color: var(--green); }
+.mb-green:hover { box-shadow: 0 0 35px rgba(0,255,65,.4); }
+.mb-amber { border-color: var(--amber); color: var(--amber); }
+.mb-amber:hover { box-shadow: 0 0 35px rgba(255,176,0,.4); }
+.mb-cyan { border-color: var(--cyan); color: var(--cyan); }
+.mb-cyan:hover { box-shadow: 0 0 35px rgba(0,255,255,.4); }
+
+/* ─── SELECT ─── */
+.sel-head {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--green3);
+  padding-bottom: 14px;
+}
+.back-btn {
+  background: transparent;
+  border: 2px solid var(--green3);
+  color: var(--green3);
+  font-family: var(--px);
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: .2s;
+  flex-shrink: 0;
+}
+.back-btn:hover { border-color: var(--green); color: var(--green); box-shadow: 0 0 16px rgba(0,255,65,.2); }
+.sel-title {
+  font-family: var(--px);
+  font-size: 1.2rem;
+  color: var(--amber);
+  letter-spacing: .08em;
+}
+.games-list { display: flex; flex-direction: column; gap: 12px; }
+.gcard {
+  display: flex; align-items: center; gap: 18px;
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all .25s;
+  position: relative;
+}
+.gcard:hover {
+  background: var(--dim);
+  border-color: var(--green);
+  transform: scale(1.02);
+  box-shadow: 0 0 30px rgba(0,255,65,.15);
+}
+.gcard:hover .gc-name { text-shadow: 0 0 12px currentColor; }
+.gc-icon { font-size: 2.4rem; flex-shrink: 0; width: 44px; text-align: center; }
+.gc-info { flex: 1; }
+.gc-name {
+  font-family: var(--px);
+  font-size: 1.05rem;
+  margin-bottom: 6px;
+  letter-spacing: .04em;
+}
+.gc-desc {
+  font-family: var(--vt);
+  font-size: 1.15rem;
+  color: var(--green3);
+  line-height: 1.4;
+}
+.gc-topic {
+  font-family: var(--vt);
+  font-size: 1rem;
+  color: var(--amber2);
+  margin-top: 4px;
+}
+.gc-score-wrap { text-align: right; flex-shrink: 0; }
+.gc-score {
+  font-family: var(--px);
+  font-size: 1.3rem;
+  display: block;
+}
+.gc-slbl {
+  font-family: var(--vt);
+  font-size: 1rem;
+  color: var(--green3);
+}
+
+/* ─── HUD con animación de puntaje rápido ─── */
+@keyframes scorePulse {
+  0% { color: var(--amber); transform: scale(1); }
+  30% { color: #ff4400; transform: scale(1.5); text-shadow: 0 0 30px #ff4400; }
+  70% { color: #ff8800; transform: scale(1.2); text-shadow: 0 0 20px #ff8800; }
+  100% { color: var(--amber); transform: scale(1); text-shadow: 0 0 8px var(--amber); }
+}
+@keyframes fireFloat {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-50px) scale(1.8); opacity: 0; }
+}
+.hud-v.fast-score {
+  animation: scorePulse 0.6s ease forwards;
+}
+.fire-emoji {
+  display: inline-block;
+  animation: fireFloat 0.9s ease forwards;
+  font-size: 2rem;
+  margin-left: 4px;
+}
+
+.hud {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 12px 16px;
+  margin-bottom: 12px;
+}
+.hud-exit {
+  background: transparent; border: 2px solid var(--red);
+  color: var(--red); font-family: var(--px); font-size: 0.8rem;
+  padding: 6px 12px; cursor: pointer; flex-shrink: 0;
+  transition: .2s;
+}
+.hud-exit:hover { box-shadow: 0 0 20px rgba(255,32,32,.5); }
+.hud-name {
+  font-family: var(--px);
+  font-size: 0.95rem;
+  flex: 1;
+  letter-spacing: .04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hud-stats {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.hud-stat { text-align: center; }
+.hud-v { font-family: var(--px); font-size: 1.3rem; display: block; }
+.hud-l { font-family: var(--vt); font-size: 0.9rem; color: var(--green3); text-transform: uppercase; }
+
+.tbar-wrap {
+  height: 8px; background: var(--dim);
+  border: 1px solid var(--green3);
+  margin-bottom: 12px; overflow: hidden;
+  border-radius: 4px;
+}
+.tbar { height: 100%; background: var(--green); transition: width .15s linear, background .3s; border-radius: 4px; }
+.pdots { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.pd {
+  width: 14px; height: 14px;
+  border: 2px solid var(--green3);
+  background: transparent;
+  transition: .3s;
+  border-radius: 2px;
+}
+.pd.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.pd.fail { background: var(--red); border-color: var(--red); box-shadow: 0 0 8px var(--red); }
+.pd.cur { border-color: var(--amber); box-shadow: 0 0 10px var(--amber); }
+
+/* ─── JUEGOS (estilos compartidos) ─── */
+.gbox {
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 20px;
+  margin-bottom: 14px;
+  border-radius: 4px;
+}
+.gtitle {
+  font-family: var(--px);
+  font-size: 1.05rem;
+  margin-bottom: 10px;
+  letter-spacing: .05em;
+}
+.gsub {
+  font-family: var(--vt);
+  font-size: 1.25rem;
+  color: var(--green3);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.flash {
+  font-family: var(--px);
+  font-size: 1.15rem;
+  text-align: center;
+  min-height: 44px;
+  line-height: 44px;
+  margin: 10px 0;
+  letter-spacing: .05em;
+}
+.f-ok { color: var(--green); text-shadow: 0 0 16px var(--green); }
+.f-fail { color: var(--red); text-shadow: 0 0 16px rgba(255,32,32,.6); }
+.f-time { color: var(--amber); text-shadow: 0 0 14px var(--amber); }
+.f-info { color: var(--cyan); }
+.f-fast { color: #ff4400; text-shadow: 0 0 20px #ff4400; animation: scorePulse 0.6s ease; }
+
+.tipbox {
+  font-family: var(--vt);
+  font-size: 1.15rem;
+  color: var(--green2);
+  background: var(--dim2);
+  border-left: 5px solid var(--amber);
+  padding: 12px 18px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  display: none;
+  border-radius: 0 4px 4px 0;
+}
+.tipbox.show { display: block; }
+.tip-h {
+  font-family: var(--px);
+  font-size: 0.8rem;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 6px;
+}
+.bigbtn {
+  display: block; width: 100%;
+  padding: 16px;
+  background: var(--dim2);
+  border: 3px solid;
+  font-family: var(--px);
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s;
+  margin-bottom: 10px;
+  letter-spacing: .05em;
+  border-radius: 4px;
+}
+.bigbtn:hover { background: var(--dim); transform: scale(1.01); }
+.bigbtn:active { transform: scale(.97); }
+.bg { border-color: var(--green); color: var(--green); }
+.bg:hover { box-shadow: 0 0 25px rgba(0,255,65,.3); }
+.ba { border-color: var(--amber); color: var(--amber); }
+.ba:hover { box-shadow: 0 0 25px rgba(255,176,0,.3); }
+.bc { border-color: var(--cyan); color: var(--cyan); }
+.bc:hover { box-shadow: 0 0 25px rgba(0,255,255,.3); }
+.bm { border-color: var(--magenta); color: var(--magenta); }
+.bm:hover { box-shadow: 0 0 25px rgba(255,0,255,.3); }
+
+/* ─── QUIZ ─── */
+.quiz-q { font-family: var(--vt); font-size: 1.6rem; color: var(--white); line-height: 1.6; margin-bottom: 16px; }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qopt {
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 14px 16px;
+  font-family: var(--vt);
+  font-size: 1.25rem;
+  color: var(--green);
+  cursor: pointer;
+  text-align: left;
+  transition: .2s;
+  border-radius: 4px;
+}
+.qopt::before { content: '> '; color: var(--green3); }
+.qopt:hover { border-color: var(--green); background: var(--dim); }
+.qopt.correct { border-color: var(--green); background: rgba(0,255,65,.1); pointer-events: none; }
+.qopt.wrong { border-color: var(--red); background: rgba(255,32,32,.1); pointer-events: none; }
+.qopt.reveal { border-color: var(--green3); color: var(--green2); pointer-events: none; }
+.qopt.dimmed { pointer-events: none; opacity: .3; }
+.qtag {
+  font-family: var(--px);
+  font-size: 0.8rem;
+  color: var(--amber);
+  border: 1px solid var(--amber2);
+  padding: 4px 12px;
+  display: inline-block;
+  margin-bottom: 14px;
+  letter-spacing: .08em;
+  border-radius: 2px;
+}
+
+/* ─── TUNER ─── */
+.freq-screen { font-family: var(--px); font-size: clamp(1.8rem, 7vw, 3rem); color: var(--amber); text-shadow: 0 0 20px var(--amber); background: #030800; border: 3px solid var(--amber2); padding: 16px 24px; text-align: center; margin: 12px 0; display: block; border-radius: 4px; }
+.band-hint-t { font-family: var(--vt); font-size: 1.3rem; color: var(--green3); text-align: center; margin-bottom: 10px; }
+.band-hint-t strong { color: var(--amber); }
+.needle-wrap { position: relative; height: 70px; margin: 10px 0; }
+.n-track { position: absolute; top: 50%; left: 4%; right: 4%; height: 5px; background: var(--green3); transform: translateY(-50%); border-radius: 2px; }
+.n-zone { position: absolute; top: 50%; height: 22px; background: rgba(0,255,65,.15); border: 2px solid var(--green); transform: translateY(-50%); transition: left .3s, width .3s; border-radius: 4px; }
+.needle { position: absolute; top: 50%; width: 5px; height: 48px; background: var(--red); transform: translate(-50%, -50%); transition: left .12s ease; box-shadow: 0 0 14px var(--red); border-radius: 2px; }
+.needle::after { content: '▼'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 16px; color: var(--red); font-family: var(--vt); }
+.tune-btns { display: flex; gap: 14px; justify-content: center; margin: 12px 0; }
+.tbtn { width: 62px; height: 62px; border: 3px solid; cursor: pointer; background: var(--dim2); font-family: var(--vt); font-size: 1.8rem; display: flex; align-items: center; justify-content: center; transition: .2s; border-radius: 6px; }
+.tbtn:hover { background: var(--dim); transform: scale(1.05); }
+.tbtn:active { transform: scale(.9); }
+.tbtn-r { border-color: var(--red); color: var(--red); }
+.tbtn-g { border-color: var(--green); color: var(--green); }
+
+/* ─── OSI ─── */
+.osi-pool { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; background: #020502; border: 2px solid var(--green3); min-height: 60px; margin-bottom: 12px; border-radius: 4px; }
+.osi-chip { padding: 10px 16px; border: 2px solid; cursor: grab; font-family: var(--vt); font-size: 1.3rem; font-weight: 700; background: var(--dim2); transition: .2s; user-select: none; border-radius: 4px; }
+.osi-chip:hover { transform: scale(1.06); }
+.osi-chip:active { cursor: grabbing; transform: scale(.95); }
+.osi-layers { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.osi-drop { min-height: 48px; border: 2px dashed var(--green3); padding: 8px 14px; display: flex; align-items: center; gap: 12px; transition: .2s; border-radius: 4px; }
+.osi-drop.drag-over { border-color: var(--green); background: rgba(0,255,65,.08); border-style: solid; }
+.osi-drop.placed { border-style: solid; }
+.osi-num { font-family: var(--px); font-size: 1.1rem; color: var(--amber2); width: 28px; flex-shrink: 0; }
+.osi-lbl { font-family: var(--vt); font-size: 1.2rem; color: var(--green3); flex: 1; font-style: italic; }
+.ok-drop { border-color: var(--green)!important; background: rgba(0,255,65,.1)!important; }
+.fail-drop { border-color: var(--red)!important; background: rgba(255,32,32,.1)!important; }
+.osi-check { display: block; width: 100%; padding: 16px; background: var(--dim2); border: 3px solid var(--green); color: var(--green); font-family: var(--px); font-size: 1.05rem; cursor: pointer; transition: .2s; letter-spacing: .06em; border-radius: 4px; }
+.osi-check:hover { box-shadow: 0 0 25px rgba(0,255,65,.3); background: var(--dim); }
+
+/* ─── CATCHER (ARREGLADO) ─── */
+#catch-cv {
+  display: block;
+  width: 100%;
+  border: 3px solid var(--green3);
+  background: #000;
+  cursor: none;
+  height: 360px;
+  border-radius: 4px;
+  touch-action: none;
+}
+.catch-hud {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.cs { text-align: center; min-width: 60px; }
+.cs-n { font-family: var(--px); font-size: 1.5rem; color: var(--amber); display: block; }
+.cs-l { font-family: var(--vt); font-size: 1.05rem; color: var(--green3); text-transform: uppercase; }
+
+/* ─── MORSE ─── */
+.morse-disp { font-family: var(--px); font-size: clamp(1.4rem, 5vw, 2.4rem); color: var(--amber); text-shadow: 0 0 16px var(--amber); background: #030800; border: 3px solid var(--amber2); text-align: center; padding: 20px 16px; margin-bottom: 14px; letter-spacing: .25em; min-height: 70px; line-height: 1.4; word-break: break-all; border-radius: 4px; }
+.mkeys { display: grid; grid-template-columns: repeat(6,1fr); gap: 8px; margin-bottom: 12px; }
+.mkey { padding: 12px 4px; border: 2px solid var(--green3); background: var(--dim2); color: var(--green); font-family: var(--vt); font-size: 1.5rem; font-weight: 700; cursor: pointer; text-align: center; transition: .2s; border-radius: 4px; }
+.mkey:hover { border-color: var(--green); background: var(--dim); }
+.mkey:active { transform: scale(.9); }
+.mkey.sel { border-color: var(--green); background: rgba(0,255,65,.15); color: var(--green); text-shadow: 0 0 10px var(--green); }
+.mkey.wkey { border-color: var(--red); background: rgba(255,32,32,.15); color: var(--red); }
+.mref { display: grid; grid-template-columns: repeat(auto-fill,minmax(60px,1fr)); gap: 4px; margin-top: 12px; }
+.mref-i { font-family: var(--vt); font-size: 1.05rem; color: var(--green3); background: var(--dim2); border: 1px solid #0a1a0a; padding: 4px 8px; text-align: center; border-radius: 2px; }
+.mref-i span { display: block; color: var(--green2); font-size: 1.3rem; }
+
+/* ─── MODOS ─── */
+.mod-scene { font-family: var(--vt); font-size: 1.5rem; color: var(--white); line-height: 1.6; padding: 16px 20px; background: #020502; border-left: 5px solid var(--magenta); margin-bottom: 14px; border-radius: 0 4px 4px 0; }
+.mod-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+.mcard { border: 3px solid var(--green3); background: var(--dim2); padding: 16px 10px; text-align: center; cursor: pointer; transition: .2s; border-radius: 6px; }
+.mcard:hover { border-color: var(--green); background: var(--dim); transform: scale(1.03); }
+.mcard:active { transform: scale(.95); }
+.mcard-icon { font-size: 2.4rem; display: block; margin-bottom: 8px; }
+.mcard-name { font-family: var(--px); font-size: 0.85rem; color: var(--green); margin-bottom: 4px; letter-spacing: .04em; }
+.mcard-hint { font-family: var(--vt); font-size: 1.05rem; color: var(--green3); }
+.mcard.csel { border-color: var(--green)!important; background: rgba(0,255,65,.12)!important; }
+.mcard.wsel { border-color: var(--red)!important; background: rgba(255,32,32,.12)!important; }
+
+/* ─── CÓDIGO Q ─── */
+.qcode-scene { font-family: var(--vt); font-size: 1.5rem; color: var(--white); padding: 16px 20px; background: #020502; border-left: 5px solid var(--cyan); margin-bottom: 14px; border-radius: 0 4px 4px 0; }
+.qcode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qcode-opt { background: var(--dim2); border: 2px solid var(--green3); padding: 14px 16px; font-family: var(--vt); font-size: 1.25rem; color: var(--green); cursor: pointer; text-align: center; transition: .2s; border-radius: 4px; }
+.qcode-opt:hover { border-color: var(--cyan); background: var(--dim); }
+.qcode-opt.correct { border-color: var(--green); background: rgba(0,255,65,.1); pointer-events: none; }
+.qcode-opt.wrong { border-color: var(--red); background: rgba(255,32,32,.1); pointer-events: none; }
+
+/* ─── RESULTADOS ─── */
+.result-wrap { background: var(--dim2); border: 3px solid var(--amber); padding: 36px 24px; text-align: center; box-shadow: 0 0 50px rgba(255,176,0,.15); border-radius: 8px; }
+.res-emoji { font-size: 4.5rem; display: block; margin-bottom: 14px; }
+.res-title { font-family: var(--px); font-size: 1.5rem; margin-bottom: 10px; letter-spacing: .06em; }
+.res-pts { font-family: var(--px); font-size: 2rem; color: var(--amber); text-shadow: 0 0 20px var(--amber); margin-bottom: 16px; }
+.res-stats { display: flex; gap: 16px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+.rstat { text-align: center; border: 2px solid var(--green3); padding: 12px 20px; background: #020502; border-radius: 4px; }
+.rstat-v { font-family: var(--px); font-size: 1.5rem; color: var(--cyan); display: block; margin-bottom: 4px; }
+.rstat-l { font-family: var(--vt); font-size: 1.05rem; color: var(--green3); text-transform: uppercase; }
+.res-msg { font-family: var(--vt); font-size: 1.25rem; color: var(--green3); line-height: 1.7; max-width: 420px; margin: 0 auto 22px; }
+.res-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.res-btn { padding: 14px 28px; border: 3px solid; background: var(--dim2); font-family: var(--px); font-size: 0.9rem; cursor: pointer; transition: .2s; letter-spacing: .05em; border-radius: 6px; }
+.res-btn:hover { background: var(--dim); transform: scale(1.04); }
+
+/* ─── GUÍA ─── */
+.guide-wrap {
+  background: var(--dim2);
+  border: 2px solid var(--green3);
+  padding: 24px;
+  border-radius: 6px;
+}
+.guide-title {
+  font-family: var(--px);
+  font-size: 1.3rem;
+  color: var(--amber);
+  margin-bottom: 8px;
+  letter-spacing: .06em;
+  text-align: center;
+}
+.guide-sub {
+  font-family: var(--vt);
+  font-size: 1.15rem;
+  color: var(--green3);
+  margin-bottom: 18px;
+  text-align: center;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.guide-item {
+  background: #020502;
+  border: 2px solid var(--dim);
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+.guide-item h4 {
+  font-family: var(--px);
+  font-size: 0.9rem;
+  color: var(--green);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-item p {
+  font-family: var(--vt);
+  font-size: 1.05rem;
+  color: var(--green3);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.guide-item .hint {
+  font-family: var(--vt);
+  font-size: 0.95rem;
+  color: var(--amber2);
+  border-top: 1px solid var(--dim);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+/* ─── CRÉDITOS ─── */
+.about-t { font-family: var(--px); font-size: 1.05rem; color: var(--magenta); margin-bottom: 18px; text-align: center; text-shadow: 0 0 12px rgba(255,0,255,.4); }
+.about-block { margin-bottom: 20px; text-align: center; }
+.about-block h3 { font-family: var(--px); font-size: 0.95rem; color: var(--amber); margin-bottom: 10px; letter-spacing: .07em; }
+.about-block p { font-family: var(--vt); font-size: 1.15rem; color: var(--green3); line-height: 1.8; }
+.atags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+.atag { font-family: var(--vt); font-size: 1.05rem; padding: 4px 12px; border: 2px solid var(--green3); color: var(--green3); background: var(--dim2); text-transform: uppercase; border-radius: 4px; }
+.agrid { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); gap: 10px; margin-top: 10px; text-align: left; }
+.agitem { background: #020502; border: 2px solid var(--dim); padding: 12px 14px; display: flex; gap: 12px; align-items: center; border-radius: 4px; }
+.agitem-icon { font-size: 2rem; }
+.agitem-info h4 { font-family: var(--px); font-size: 0.85rem; color: var(--green); margin-bottom: 2px; }
+.agitem-info p { font-family: var(--vt); font-size: 1.05rem; color: var(--green3); }
+.credits { font-family: var(--vt); font-size: 1.3rem; color: var(--green3); text-align: center; margin-top: 22px; }
+.about-wrap { max-height: 72vh; overflow-y: auto; }
+
+/* ─── UTILITY ─── */
+@keyframes pulseGlow { 0%,100%{text-shadow:0 0 10px currentColor} 50%{text-shadow:0 0 30px currentColor,0 0 60px currentColor} }
+@keyframes textScan { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+.gc-green .gc-name { color: var(--green); }
+.gc-amber .gc-name { color: var(--amber); }
+.gc-cyan .gc-name { color: var(--cyan); }
+.gc-mag .gc-name { color: var(--magenta); }
+.gc-red .gc-name { color: var(--red); }
+.gc-green:hover { border-color: var(--green); }
+.gc-amber:hover { border-color: var(--amber); }
+.gc-cyan:hover { border-color: var(--cyan); }
+.gc-mag:hover { border-color: var(--magenta); }
+.gc-red:hover { border-color: var(--red); }
+
+@media(max-width:480px){
+  .qopts, .mod-cards, .qcode-options { grid-template-columns: 1fr; }
+  .mkeys { grid-template-columns: repeat(4,1fr); }
+  .menu-logo { font-size: 1.6rem; }
+  .hud-stats { gap: 10px; }
+  .hud-v { font-size: 1.1rem; }
+  #catch-cv { height: 280px; }
+  .guide-grid { grid-template-columns: 1fr; }
+}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<div id="crt">
+
+<!-- ══ MENU ══ -->
+<div id="sc-menu" class="screen active">
+  <div class="menu-top">
+    <div class="menu-badge">[ INFORMACION Y COMUNICACIONES — COM.2 ]</div>
+    <div class="menu-logo">RADIOAFICION</div>
+    <div class="menu-sub">"EL ARTE DE ESCUCHAR"</div>
+    <div class="menu-author">THIAGO GODOY · LEG. 46353 ·</div>
+    <button class="sound-toggle" id="soundToggle" title="Activar/desactivar sonido">🔊</button>
+  </div>
+  <div class="insert-coin">INSERT COIN — PRESIONA PARA JUGAR</div>
+  <div class="stat-row">
+    <div class="stat-box"><span class="stat-n" id="m-total">000</span><div class="stat-l">PUNTAJE</div></div>
+    <div class="stat-box"><span class="stat-n" id="m-played">0</span><div class="stat-l">PARTIDAS</div></div>
+    <div class="stat-box"><span class="stat-n" id="m-best">—</span><div class="stat-l">MEJOR</div></div>
+  </div>
+  <div class="menu-btns">
+    <button class="mbtn mb-green" onclick="playMenuClick();goTo('sc-select')">
+      <span class="mbtn-icon">▶</span>
+      <span class="mbtn-label">JUGAR</span>
+      <span class="mbtn-pts">7 MINIJUEGOS</span>
+    </button>
+    <button class="mbtn mb-amber" onclick="playMenuClick();goTo('sc-guide')">
+      <span class="mbtn-icon">📖</span>
+      <span class="mbtn-label">GUÍA</span>
+      <span class="mbtn-pts">PISTAS Y AYUDA</span>
+    </button>
+    <button class="mbtn mb-cyan" onclick="playMenuClick();goTo('sc-about')">
+      <span class="mbtn-icon">📻</span>
+      <span class="mbtn-label">CRÉDITOS</span>
+      <span class="mbtn-pts">ACERCA DE</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══ SELECT ══ -->
+<div id="sc-select" class="screen">
+  <div class="sel-head">
+    <button class="back-btn" onclick="playMenuClick();goTo('sc-menu')">◄ MENÚ</button>
+    <div class="sel-title">SELECCIONA NIVEL</div>
+  </div>
+  <div class="games-list" id="gamesList"></div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div id="sc-game" class="screen">
+  <div class="hud">
+    <button class="hud-exit" onclick="playMenuClick();exitGame()">✕ SALIR</button>
+    <div class="hud-name" id="hudName"></div>
+    <div class="hud-stats">
+      <div class="hud-stat"><span class="hud-v" id="hudLives">♥♥♥</span><div class="hud-l">VIDAS</div></div>
+      <div class="hud-stat"><span class="hud-v" id="hudStreak" style="color:var(--amber)">×0</span><div class="hud-l">RACHA</div></div>
+      <div class="hud-stat" id="scoreContainer">
+        <span class="hud-v" id="hudPts" style="color:var(--amber);text-shadow:0 0 8px var(--amber)">0</span>
+        <div class="hud-l">PUNTAJE</div>
+      </div>
+    </div>
+  </div>
+  <div class="tbar-wrap"><div class="tbar" id="tbar" style="width:100%"></div></div>
+  <div class="pdots" id="pdots"></div>
+  <div id="gc"></div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="sc-result" class="screen">
+  <div class="result-wrap">
+    <span class="res-emoji" id="resEmoji">🎉</span>
+    <div class="res-title" id="resTitle">FIN DEL JUEGO</div>
+    <div class="res-pts" id="resPts">00000 PTS</div>
+    <div class="res-stats" id="resStats"></div>
+    <div class="res-msg" id="resMsg"></div>
+    <div class="res-btns">
+      <button class="res-btn bg" onclick="playMenuClick();replayGame()">↻ REINTENTAR</button>
+      <button class="res-btn ba" onclick="playMenuClick();goTo('sc-select')">MENÚ</button>
+      <button class="res-btn bc" onclick="playMenuClick();goTo('sc-menu')">INICIO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GUÍA ══ -->
+<div id="sc-guide" class="screen">
+  <div class="sel-head">
+    <button class="back-btn" onclick="playMenuClick();goTo('sc-menu')">◄ MENÚ</button>
+    <div class="sel-title">GUÍA — PISTAS Y AYUDA</div>
+  </div>
+  <div class="guide-wrap">
+    <div class="guide-title">📖 MINIGUÍA DE JUEGOS</div>
+    <div class="guide-sub">Consejos para cada minijuego del TP</div>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <h4>🧠 QUIZ RADIOAFICION</h4>
+        <p>Responde preguntas del TP. Hay 8 rondas aleatorias. Lee bien cada pregunta y las pistas.</p>
+        <div class="hint">💡 Pista: Repasa historia, ENACOM, bandas, código Q y Stranger Things.</div>
+      </div>
+      <div class="guide-item">
+        <h4>📻 SINTONIZADOR</h4>
+        <p>Mueve el dial para encontrar la frecuencia objetivo. La zona verde indica el rango correcto.</p>
+        <div class="hint">💡 Pista: Usa los botones ◄► o arrastra la aguja. El objetivo está dentro de la banda.</div>
+      </div>
+      <div class="guide-item">
+        <h4>🔢 CAPAS OSI</h4>
+        <p>Arrastra cada capa al número correcto (7 = Aplicación, 1 = Física).</p>
+        <div class="hint">💡 Pista: Recuerda "¿Por Favor No Tirar Redes De Fibra?" (Aplicación, Presentación, Sesión, Transporte, Red, Enlace, Física).</div>
+      </div>
+      <div class="guide-item">
+        <h4>⚡ CAZADOR DE SEÑALES</h4>
+        <p>Captura señales 📡📻🛰 (suman puntos) y evita QRM⚡ y QRN🌪 (restan).</p>
+        <div class="hint">💡 Pista: Mueve el mouse rápido. Las señales bonus 🌟 dan +25. ¡Llega a 7 capturas para ganar!</div>
+      </div>
+      <div class="guide-item">
+        <h4>📡 DECODIFICA MORSE</h4>
+        <p>Identifica la letra o número a partir del código Morse mostrado.</p>
+        <div class="hint">💡 Pista: Usa la tabla de referencia. El código CW es el lenguaje universal de la radioafición.</div>
+      </div>
+      <div class="guide-item">
+        <h4>📶 MODOS TX</h4>
+        <p>Identifica si el escenario es SIMPLEX, HALF-DUPLEX o FULL-DUPLEX.</p>
+        <div class="hint">💡 Pista: Simplex = unidireccional, Half = alternado (PTT), Full = simultáneo (teléfono).</div>
+      </div>
+      <div class="guide-item">
+        <h4>📟 CÓDIGO Q</h4>
+        <p>Adivina el significado de los códigos Q (QRM, QSL, 73, etc.) usados en radio.</p>
+        <div class="hint">💡 Pista: QRM = interferencia, QSL = confirmo, 73 = saludos. Son abreviaciones telegráficas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ABOUT ══ -->
+<div id="sc-about" class="screen">
+  <div class="sel-head">
+    <button class="back-btn" onclick="playMenuClick();goTo('sc-menu')">◄ MENÚ</button>
+    <div class="sel-title">CRÉDITOS — ACERCA DE</div>
+  </div>
+  <div class="about-wrap">
+    <div class="about-t">RADIOAFICION ARCADE v2.0 · 1985</div>
+    <div class="about-block"><h3>¿QUÉ ES ESTE JUEGO?</h3><p>Juego educativo arcade basado en el Trabajo Final "Radioafición: El Arte de Escuchar" de la materia Información y Comunicaciones. Estética CRT de los años 80. Aprende radioafición jugando. IA usada DeepSeek</p></div>
+    <div class="about-block"><h3>TEMAS DEL TP</h3><div class="atags"><span class="atag">GALENA 1873</span><span class="atag">ENACOM LICENCIA</span><span class="atag">SIMPLEX / HALF / FULL</span><span class="atag">STRANGER THINGS</span><span class="atag">BANDAS HF VHF UHF</span><span class="atag">CÓDIGO MORSE CW</span><span class="atag">CÓDIGO Q (QRM QSL 73)</span><span class="atag">DX Y DIEXISMO</span><span class="atag">TARJETAS QSL</span><span class="atag">IONOSFERA</span><span class="atag">λ=c/f</span><span class="atag">SNR Y NYQUIST</span></div></div>
+    <div class="about-block"><h3>7 MINIJUEGOS</h3><div class="agrid"><div class="agitem"><div class="agitem-icon">🧠</div><div class="agitem-info"><h4>QUIZ TP</h4><p>Preguntas del trabajo final</p></div></div><div class="agitem"><div class="agitem-icon">📻</div><div class="agitem-info"><h4>SINTONIZADOR</h4><p>Bandas del TP</p></div></div><div class="agitem"><div class="agitem-icon">🔢</div><div class="agitem-info"><h4>CAPAS OSI</h4><p>Drag and drop</p></div></div><div class="agitem"><div class="agitem-icon">⚡</div><div class="agitem-info"><h4>CAZADOR SEÑALES</h4><p>Captura y esquiva QRM</p></div></div><div class="agitem"><div class="agitem-icon">📡</div><div class="agitem-info"><h4>DECODIFICA MORSE</h4><p>Código CW del TP</p></div></div><div class="agitem"><div class="agitem-icon">📶</div><div class="agitem-info"><h4>MODOS TX</h4><p>Simplex / Half / Full</p></div></div><div class="agitem"><div class="agitem-icon">📟</div><div class="agitem-info"><h4>CÓDIGO Q</h4><p>Significados de QRM, QSL, 73...</p></div></div></div></div>
+    <div class="about-block"><h3>DATOS DEL TRABAJO</h3><p>Autor: Thiago Godoy · Legajo: 46353<br> 2026 Primer Cuatrimestre · Com. 2<br>Materia: Información y Comunicaciones · </p></div>
+    <div class="credits">73 DE LW/LU · RADIOAFICION ARCADE · </div>
+  </div>
+</div>
+
+</div><!-- /crt -->
+
+<script>
+/* ════════════════════════════════════════
+   SOUND ENGINE + MÚSICA 
+   ═══════════════════════════════════════ */
+let soundEnabled = true;
+let audioCtx = null;
+let bgTimeoutId = null;
+let bgIndex = 0;
+let audioInitialized = false;
+let musicAllowed = true; 
+let bgRunning = false;
+
+// Melodía de "Telefonía" - Jorge Drexler (versión 8 bits)
+const MELODY = [
+  { note: 220, dur: 500 }, { note: 262, dur: 500 }, { note: 330, dur: 500 }, { note: 392, dur: 500 },
+  { note: 349, dur: 500 }, { note: 330, dur: 500 }, { note: 294, dur: 500 }, { note: 392, dur: 500 },
+  { note: 349, dur: 500 }, { note: 330, dur: 500 }, { note: 262, dur: 500 }, { note: 330, dur: 500 },
+  { note: 220, dur: 500 }, { note: 262, dur: 500 }, { note: 330, dur: 500 }, { note: 392, dur: 500 },
+  { note: 220, dur: 250 }, { note: 262, dur: 250 }, { note: 330, dur: 500 }, { note: 392, dur: 500 },
+  { note: 349, dur: 250 }, { note: 330, dur: 250 }, { note: 294, dur: 500 }, { note: 392, dur: 500 },
+  { note: 349, dur: 500 }, { note: 330, dur: 500 }, { note: 262, dur: 500 }, { note: 220, dur: 500 },
+];
+
+function initAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioInitialized = true;
+  }
+}
+function ensureAudio() {
+  if (!audioCtx) initAudio();
+}
+
+function playSound(freq, dur, type = 'square', vol = 0.10) {
+  if (!soundEnabled) return;
+  try {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur/1000);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur/1000);
+  } catch(e) { /* silencio */ }
+}
+
+function startBgMusic() {
+  if (!soundEnabled || !musicAllowed) return;
+  if (bgRunning) return;
+  bgRunning = true;
+  bgIndex = 0;
+  playNextBgNote();
+}
+function playNextBgNote() {
+  if (!soundEnabled || !musicAllowed || !bgRunning) { bgRunning = false; return; }
+  const entry = MELODY[bgIndex % MELODY.length];
+  playSound(entry.note, entry.dur, 'square', 0.09);
+  bgIndex = (bgIndex + 1) % MELODY.length;
+  bgTimeoutId = setTimeout(playNextBgNote, entry.dur);
+}
+function stopBgMusic() {
+  bgRunning = false;
+  if (bgTimeoutId) { clearTimeout(bgTimeoutId); bgTimeoutId = null; }
+}
+
+// ─── Sonidos de UI ───
+function playMenuClick() { ensureAudio(); playSound(600, 80, 'square', 0.08); }
+function playCorrect() { playSound(523, 150); setTimeout(()=>playSound(659,150),150); }
+function playWrong() { playSound(300, 300, 'sawtooth', 0.10); }
+function playTimeUp() { playSound(200, 400, 'square', 0.08); }
+function playGameOver() { playSound(400, 200, 'sawtooth', 0.12); setTimeout(()=>playSound(300,300,'sawtooth',0.10),200); }
+function playVictory() { playSound(523,150);setTimeout(()=>playSound(659,150),150);setTimeout(()=>playSound(784,200),300); }
+function playLaunch() { playSound(440,100);setTimeout(()=>playSound(554,100),100);setTimeout(()=>playSound(659,150),200); }
+function playCatchGood() { playSound(880,80,'sine',0.10); }
+function playCatchBad() { playSound(250,200,'sawtooth',0.08); }
+
+// ─── Toggle Sound ───
+document.getElementById('soundToggle').addEventListener('click', function(e) {
+  e.stopPropagation();
+  soundEnabled = !soundEnabled;
+  this.textContent = soundEnabled ? '🔊' : '🔇';
+  if (soundEnabled) {
+    ensureAudio();
+    if (musicAllowed) startBgMusic();
+  } else {
+    stopBgMusic();
+  }
+});
+document.addEventListener('click', function firstClick() {
+  ensureAudio();
+  document.removeEventListener('click', firstClick);
+}, { once: true });
+
+/* ════════════════════════════════════════
+   PARTÍCULAS DE FONDO
+════════════════════════════════════════ */
+(function initParticles() {
+  const canvas = document.createElement('canvas');
+  canvas.id = 'particles-canvas';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [], count = 80;
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * w, y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.5 + 0.5,
+      c: `hsl(${120 + Math.random() * 60}, 100%, ${40 + Math.random() * 40}%)`
+    });
+  }
+  function loop() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.c; ctx.shadowBlur = 6; ctx.shadowColor = 'rgba(0,255,65,0.3)';
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ════════════════════════════════════════
+   NAVEGACIÓN 
+════════════════════════════════════════ */
+const screens = document.querySelectorAll('.screen');
+function goTo(id) {
+  screens.forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  
+  if (id === 'sc-game' || id === 'sc-result') {
+    musicAllowed = false;
+    stopBgMusic();
+  } else {
+    musicAllowed = true;
+    if (soundEnabled) {
+      ensureAudio();
+      if (!bgRunning) startBgMusic();
+    }
+  }
+  
+  if (id === 'sc-menu') updateMenuStats();
+  if (id !== 'sc-game' && id !== 'sc-result') playMenuClick();
+}
+
+/* ════════════════════════════════════════
+   SISTEMA DE RAPIDEZ
+════════════════════════════════════════ */
+let roundStartTime = 0;
+
+function startRoundTimer() {
+  roundStartTime = Date.now();
+}
+
+function getSpeedBonus() {
+  const elapsed = (Date.now() - roundStartTime) / 1000;
+  if (elapsed < 2) return 3;    // x3
+  if (elapsed < 4) return 2;    // x2
+  if (elapsed < 7) return 1.5;  // x1.5
+  return 1;                     // x1
+}
+
+function showSpeedEffect(bonus) {
+  const ptsEl = document.getElementById('hudPts');
+  const statsEl = document.querySelector('.hud-stats');
+  if (!ptsEl || !statsEl) return;
+  
+  // Quitar fuego anterior
+  const oldFire = statsEl.querySelector('.fire-emoji');
+  if (oldFire) oldFire.remove();
+  
+  if (bonus > 1) {
+    // Emoji de fuego
+    const fire = document.createElement('span');
+    fire.className = 'fire-emoji';
+    fire.textContent = '🔥';
+    statsEl.appendChild(fire);
+    
+    // Animación del puntaje
+    ptsEl.classList.remove('fast-score');
+    void ptsEl.offsetWidth; // reflow
+    ptsEl.classList.add('fast-score');
+    
+    // Mensaje "RÁPIDO"
+    const flash = document.getElementById('fl');
+    if (flash) {
+      setFlash(flash, '⚡ ¡RÁPIDO! x' + bonus, 'f-fast');
+      setTimeout(() => { if (flash) flash.textContent = ''; }, 1200);
+    }
+    // Sonido especial
+    playSound(880, 80, 'sine', 0.15);
+    setTimeout(() => playSound(1100, 80, 'sine', 0.12), 100);
+  }
+}
+
+/* ════════════════════════════════════════
+   PUNTAJES
+════════════════════════════════════════ */
+const scores = {};
+let totalPlayed = 0;
+
+function saveScore(gid, pts) {
+  if (!scores[gid] || pts > scores[gid]) scores[gid] = pts;
+  totalPlayed++;
+  updateMenuStats();
+  GAMES.forEach(g => {
+    const el = document.getElementById('gsc-'+g.id);
+    if (el) el.textContent = scores[g.id] || '---';
+  });
+}
+function updateMenuStats() {
+  const vals = Object.values(scores);
+  const tot = vals.reduce((a,b) => a + b, 0);
+  document.getElementById('m-total').textContent = String(tot).padStart(3, '0');
+  document.getElementById('m-played').textContent = totalPlayed;
+  const bg = GAMES.reduce((b,g) => (scores[g.id]||0) >= (scores[b]||0) ? g.id : b, '');
+  const bgame = GAMES.find(g => g.id === bg);
+  document.getElementById('m-best').textContent = (bgame && scores[bgame.id]) ? bgame.icon : '-';
+}
+
+/* ════════════════════════════════════════
+   REGISTRO DE JUEGOS
+════════════════════════════════════════ */
+const GAMES = [
+  {id:'quiz',    name:'QUIZ RADIOAFICION', icon:'🧠', color:'var(--green)',   cls:'gc-green', tag:'TEORÍA',  desc:'Preguntas del TP: historia, ENACOM, dúplex, galena, ISS y más.'},
+  {id:'tuner',   name:'SINTONIZADOR',      icon:'📻', color:'var(--amber)',   cls:'gc-amber', tag:'BANDAS', desc:'Sintoniza bandas: 20m, 40m, VHF, UHF, AM/FM.'},
+  {id:'osi',     name:'CAPAS OSI',         icon:'🔢', color:'var(--green)',   cls:'gc-green', tag:'MODELO OSI', desc:'Arrastra las 7 capas al orden correcto.'},
+  {id:'catch',   name:'CAZADOR DE SEÑALES',icon:'⚡', color:'var(--amber)',   cls:'gc-amber', tag:'SEÑAL VS QRM', desc:'Captura señales y esquiva QRM/QRN. ¡Más rápido!'},
+  {id:'morse',   name:'DECODIFICA MORSE',  icon:'📡', color:'var(--cyan)',    cls:'gc-cyan',  tag:'CÓDIGO CW', desc:'Adivina la letra a partir del código Morse.'},
+  {id:'modos',   name:'MODOS TX',          icon:'📶', color:'var(--magenta)', cls:'gc-mag',   tag:'SIMPLEX/HALF/FULL', desc:'Identifica el modo de transmisión en cada escenario.'},
+  {id:'qcode',   name:'CÓDIGO Q',          icon:'📟', color:'var(--cyan)',    cls:'gc-cyan',  tag:'CÓDIGO Q', desc:'¿Qué significa QRM, QSL, 73? Aprende el código Q.'},
+];
+
+(function() {
+  const list = document.getElementById('gamesList');
+  GAMES.forEach(g => {
+    const d = document.createElement('div');
+    d.className = 'gcard ' + g.cls;
+    d.innerHTML = `
+      <div class="gc-icon">${g.icon}</div>
+      <div class="gc-info">
+        <div class="gc-name">${g.name}</div>
+        <div class="gc-desc">${g.desc}</div>
+        <div class="gc-topic">> ${g.tag}</div>
+      </div>
+      <div class="gc-score-wrap">
+        <span class="gc-score" style="color:${g.color}" id="gsc-${g.id}">---</span>
+        <div class="gc-slbl">MEJOR</div>
+      </div>`;
+    d.onclick = () => { playMenuClick(); launch(g.id); };
+    list.appendChild(d);
+  });
+})();
+
+/* ════════════════════════════════════════
+   MOTOR DE JUEGO 
+════════════════════════════════════════ */
+let CG = null, gPts = 0, gLives = 3, gStreak = 0, gAns = false;
+let timerID = null, timeLeft = 0, timeMax = 15, rIdx = 0, rRes = [];
+
+function launch(id) {
+  CG = GAMES.find(g => g.id === id);
+  gPts = 0; gLives = 3; gStreak = 0; gAns = false; rIdx = 0; rRes = [];
+  document.getElementById('hudName').textContent = CG.name;
+  document.getElementById('hudName').style.color = CG.color;
+  updateHUD();
+  goTo('sc-game');
+  playLaunch();
+  initGame(id);
+}
+function replayGame(){ if(CG){ playMenuClick(); launch(CG.id); } }
+function exitGame(){ clearInterval(timerID); playMenuClick(); goTo('sc-select'); }
+function updateHUD(){
+  document.getElementById('hudPts').textContent = gPts;
+  document.getElementById('hudLives').textContent = '♥'.repeat(Math.max(0,gLives)) + '♡'.repeat(Math.max(0,3-gLives));
+  document.getElementById('hudStreak').textContent = '×' + gStreak;
+  document.getElementById('hudStreak').style.color = gStreak>=3 ? 'var(--amber)' : 'var(--green3)';
+}
+function startTimer(s, cb) {
+  clearInterval(timerID);
+  timeMax = s; timeLeft = s;
+  const b = document.getElementById('tbar');
+  b.style.background = CG ? CG.color : 'var(--green)';
+  timerID = setInterval(() => {
+    timeLeft -= 0.1;
+    const p = Math.max(0, (timeLeft / timeMax) * 100);
+    b.style.width = p + '%';
+    b.style.background = p > 55 ? 'var(--green)' : (p > 25 ? 'var(--amber)' : 'var(--red)');
+    if (timeLeft <= 0) {
+      clearInterval(timerID);
+      playTimeUp();
+      cb();
+    }
+  }, 100);
+}
+function buildDots(n) {
+  const d = document.getElementById('pdots');
+  d.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('div');
+    s.className = 'pd' + (i === 0 ? ' cur' : '');
+    s.id = 'pd' + i;
+    d.appendChild(s);
+  }
+}
+function updDot(i, ok) {
+  const d = document.getElementById('pd' + i);
+  if (d) d.className = 'pd ' + (ok ? 'ok' : 'fail');
+  const n = document.getElementById('pd' + (i+1));
+  if (n) n.classList.add('cur');
+}
+function addPts(p) {
+  const bonus = getSpeedBonus();
+  const b = gStreak >= 4 ? 3 : (gStreak >= 2 ? 1.5 : 1);
+  const totalBonus = Math.min(bonus * b, 6);
+  const e = Math.round(p * totalBonus);
+  gPts += e;
+  updateHUD();
+  showSpeedEffect(totalBonus);
+  playCorrect();
+  return e;
+}
+function loseLife() {
+  gLives--;
+  gStreak = 0;
+  updateHUD();
+  playWrong();
+  const c = document.getElementById('gc');
+  c.style.animation = 'none';
+  setTimeout(() => c.style.animation = 'shake .4s ease', 10);
+  if (gLives <= 0) {
+    setTimeout(() => { playGameOver(); showResult(); }, 600);
+    return false;
+  }
+  return true;
+}
+function setFlash(el, m, cls) { el.textContent = m; el.className = 'flash ' + cls; }
+function showTip(el, t) { el.innerHTML = '<div class="tip-h">>> DATO DEL TP:</div>' + t; el.classList.add('show'); }
+function shuffle(a) { return a.map(v => ({v, s:Math.random()})).sort((a,b) => a.s - b.s).map(x => x.v); }
+function showResult() {
+  clearInterval(timerID);
+  saveScore(CG.id, gPts);
+  const ok = rRes.filter(Boolean).length, tot = rRes.length || 1, pct = Math.round(ok/tot*100);
+  let emoji, title, msg;
+  if (pct >= 85) { emoji = '📡'; title = '¡EXPERTO! 73 DE LW'; msg = 'Dominas el TP de principio a fin. ¡El éter te pertenece!'; playVictory(); }
+  else if (pct >= 65) { emoji = '🎉'; title = '¡MUY BIEN!'; msg = 'Gran nivel. Repasa los puntos flojos y vuelve a intentarlo.'; playVictory(); }
+  else if (pct >= 40) { emoji = '📚'; title = 'APRENDIENDO...'; msg = 'Buen comienzo. Revisa las secciones del TP.'; playGameOver(); }
+  else { emoji = '😅'; title = 'FIN DEL JUEGO'; msg = 'No te preocupes. Cada error es aprendizaje. ¡QRZ?'; playGameOver(); }
+  document.getElementById('resEmoji').textContent = emoji;
+  document.getElementById('resTitle').textContent = title;
+  document.getElementById('resTitle').style.color = pct >= 65 ? 'var(--green)' : 'var(--amber)';
+  document.getElementById('resPts').textContent = gPts + ' PTS';
+  document.getElementById('resMsg').textContent = msg;
+  document.getElementById('resStats').innerHTML = `
+    <div class="rstat"><span class="rstat-v">${ok}/${tot}</span><div class="rstat-l">CORRECTAS</div></div>
+    <div class="rstat"><span class="rstat-v">${pct}%</span><div class="rstat-l">PRECISIÓN</div></div>
+    <div class="rstat"><span class="rstat-v">${gStreak}</span><div class="rstat-l">RACHA MAX</div></div>`;
+  goTo('sc-result');
+}
+function initGame(id) {
+  const gc = document.getElementById('gc');
+  gc.innerHTML = '';
+  if (id === 'quiz') initQuiz(gc);
+  else if (id === 'tuner') initTuner(gc);
+  else if (id === 'osi') initOSI(gc);
+  else if (id === 'catch') initCatch(gc);
+  else if (id === 'morse') initMorse(gc);
+  else if (id === 'modos') initModos(gc);
+  else if (id === 'qcode') initQcode(gc);
+}
+
+/* ════════════════════════════════════════
+   JUEGO 1 — QUIZ 
+════════════════════════════════════════ */
+const QUIZ = [
+  {tag:'HISTORIA',q:'Con qué mineral captaban frecuencias los primeros radioaficionados?',opts:['Cuarzo','Galena','Magnetita','Feldespato'],ans:1,tip:'La <strong>galena</strong> (PbS) es un semiconductor natural que actúa como diodo detector sin batería.'},
+  {tag:'HISTORIA',q:'¿En qué año se descubrieron las ondas electromagnéticas?',opts:['1873','1901','1920','1850'],ans:0,tip:'Maxwell las describió en <strong>1873</strong>. Hertz las verificó en 1887.'},
+  {tag:'DX',q:'¿Qué significa "CQ DX" en radioafición?',opts:['Cambio de frecuencia','Llamada buscando contacto lejano','Señal de socorro','Solicitar tarjeta QSL'],ans:1,tip:'<strong>CQ</strong> = llamada general. <strong>DX</strong> = distancia lejana.'},
+  {tag:'QSL',q:'¿Para qué servían las tarjetas QSL en los años 70 y 80?',opts:['Pagar la licencia','Confirmar un contacto QSO','Solicitar cambio de frecuencia','Identificar el transceptor'],ans:1,tip:'Las <strong>tarjetas QSL</strong> confirmaban un contacto entre dos estaciones.'},
+  {tag:'ENACOM',q:'¿Qué organismo regula las licencias de radioaficionados en Argentina?',opts:['ANMAT','AFIP','ENACOM','CONICET'],ans:2,tip:'El <strong>ENACOM</strong> administra el espectro radioeléctrico argentino.'},
+  {tag:'ENACOM',q:'¿Cuántos módulos tiene el curso de radioaficionado en Argentina?',opts:['2','3','4','5'],ans:1,tip:'Tiene <strong>3 módulos</strong>: Técnica, Reglamentación y Telegrafía.'},
+  {tag:'STRANGER',q:'El equipo Atlas de Stranger Things ¿es full dúplex?',opts:['Sí, todos los equipos lo son','No, es half dúplex (PTT)','Solo con micrófono extra','Sí, en 14 MHz'],ans:1,tip:'El equipo Atlas es <strong>half-duplex</strong>: PTT para hablar.'},
+  {tag:'DUPLEX',q:'Diferencia técnica entre half y full dúplex:',opts:['Half usa más potencia','Full dúplex es simultáneo; half alterna','Half es digital, full analógico','Son sinónimos'],ans:1,tip:'<strong>Half-duplex</strong>: alterna. <strong>Full-duplex</strong>: simultáneo.'},
+  {tag:'BANDAS',q:'¿A qué frecuencia corresponde la banda de 20 metros?',opts:['7 MHz','14 MHz','21 MHz','28 MHz'],ans:1,tip:'La banda de <strong>20 metros</strong> es ~<strong>14 MHz</strong>, la más popular para DX.'},
+  {tag:'BANDAS',q:'¿En qué rango opera la VHF (banda de 2 metros)?',opts:['3-30 MHz','30-300 MHz','300 MHz-3 GHz','3-30 GHz'],ans:1,tip:'VHF = <strong>30 a 300 MHz</strong>. La banda de 2 metros (144 MHz) es la más usada.'},
+  {tag:'ISS',q:'¿Cuántos vatios usan los astronautas en la ISS para radioafición?',opts:['50-100 W','500 W','1 a 5 W','0,001 W'],ans:2,tip:'Usan equipos de <strong>1 a 5 vatios</strong> para contactos educativos.'},
+  {tag:'IONOSFERA',q:'¿Las comunicaciones de larga distancia por ionosfera ocurren en qué banda?',opts:['VHF','UHF','HF (3-30 MHz)','Microondas'],ans:2,tip:'La propagación ionosférica ocurre en <strong>HF (3-30 MHz)</strong>.'},
+  {tag:'DX',q:'¿Qué es el "diexismo"?',opts:['Escuchar emisoras lejanas','Hablar con DX','Enviar QSL','Cambiar de frecuencia'],ans:0,tip:'El <strong>diexismo</strong> es la afición de escuchar emisoras lejanas.'},
+  {tag:'CODIGO Q',q:'En código Q, ¿qué significa "QSL"?',opts:['¿Recibiste?','Confirmo recepción','Cambio de frecuencia','Fin de transmisión'],ans:1,tip:'<strong>QSL</strong> = "Confirmo recepción".'},
+  {tag:'CODIGO Q',q:'En código Q, ¿qué significa "QRM"?',opts:['Interferencia de otras estaciones','Ruido atmosférico','Señal muy débil','Cambio a transmisión'],ans:0,tip:'<strong>QRM</strong> es la interferencia causada por otras estaciones.'},
+  {tag:'CODIGO Q',q:'¿Qué significa "73" en radioafición?',opts:['Saludos cordiales','Fin de la transmisión','Cambio de frecuencia','Interferencia'],ans:0,tip:'<strong>73</strong> significa "saludos cordiales" o "mejores deseos".'},
+];
+function initQuiz(gc) {
+  const qs = shuffle([...QUIZ]).slice(0,8);
+  buildDots(qs.length);
+  let qi = 0;
+  function rQ() {
+    if (qi >= qs.length) { showResult(); return; }
+    const q = qs[qi];
+    gAns = false;
+    startRoundTimer();
+    gc.innerHTML = `<div class="gbox">
+      <div class="qtag">[${q.tag}] Q${qi+1}/${qs.length}</div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="qopts" id="qopts"></div>
+    </div>
+    <div class="flash" id="fl"></div>
+    <div class="tipbox" id="tip"></div>
+    <button class="bigbtn bg" id="nxt" style="display:none">SIGUIENTE ▶</button>`;
+    const og = document.getElementById('qopts');
+    shuffle(q.opts.map((t,i) => ({t,i}))).forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'qopt';
+      b.textContent = o.t;
+      b.onclick = () => {
+        if (gAns) return;
+        gAns = true;
+        clearInterval(timerID);
+        document.querySelectorAll('.qopt').forEach(x => x.classList.add('dimmed'));
+        const ok = o.i === q.ans;
+        b.classList.remove('dimmed');
+        if (ok) {
+          b.classList.add('correct');
+          gStreak++;
+          const p = addPts(30);
+          rRes.push(true);
+          setFlash(document.getElementById('fl'), '+'+p+' pts!', 'f-ok');
+        } else {
+          b.classList.add('wrong');
+          og.querySelectorAll('.qopt').forEach(x => { if (x.textContent === q.opts[q.ans]) x.classList.add('reveal'); });
+          rRes.push(false);
+          setFlash(document.getElementById('fl'), 'INCORRECTO', 'f-fail');
+          if (!loseLife()) return;
+        }
+        showTip(document.getElementById('tip'), q.tip);
+        updateHUD();
+        const nb = document.getElementById('nxt');
+        nb.style.display = 'block';
+        nb.onclick = () => { updDot(qi, ok); qi++; rQ(); };
+      };
+      og.appendChild(b);
+    });
+    startTimer(13, () => {
+      if (gAns) return;
+      gAns = true;
+      og.querySelectorAll('.qopt').forEach(x => {
+        x.classList.add('dimmed');
+        if (x.textContent === q.opts[q.ans]) x.classList.add('reveal');
+      });
+      rRes.push(false);
+      setFlash(document.getElementById('fl'), '¡TIEMPO!', 'f-time');
+      showTip(document.getElementById('tip'), q.tip);
+      if (!loseLife()) return;
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(qi, false); qi++; rQ(); };
+    });
+  }
+  rQ();
+}
+
+/* ════════════════════════════════════════
+   JUEGO 2 — SINTONIZADOR
+════════════════════════════════════════ */
+const BANDS = [
+  {name:'RADIO AM COMERCIAL',min:535,max:1605,unit:'kHz',target:1000,tz:45,tw:12,hint:'AM: 535-1605 kHz. Modo <strong>Simplex</strong>.'},
+  {name:'RADIO FM COMERCIAL',min:88,max:108,unit:'MHz',target:98,tz:42,tw:12,hint:'FM: 88-108 MHz (VHF). <strong>Simplex puro</strong>.'},
+  {name:'HF 20 METROS (14 MHz)',min:14000,max:14350,unit:'kHz',target:14200,tz:40,tw:12,hint:'20m = 14 MHz. La más popular para DX.'},
+  {name:'HF 40 METROS (7 MHz)',min:7000,max:7200,unit:'kHz',target:7100,tz:38,tw:12,hint:'40m = 7 MHz. Excelente para DX nocturno.'},
+  {name:'VHF 2 METROS (144 MHz)',min:144,max:148,unit:'MHz',target:146,tz:42,tw:12,hint:'2m = 144-148 MHz. <strong>Half-duplex</strong> por PTT.'},
+  {name:'UHF 70 CM (430 MHz)',min:430,max:440,unit:'MHz',target:435,tz:40,tw:12,hint:'70cm = UHF. Usado en DMR, satélites.'},
+];
+function initTuner(gc) {
+  const rounds = shuffle([...BANDS]).slice(0,5);
+  buildDots(rounds.length);
+  let ri = 0, nPos = 30, drag = false, sx = 0, sn = 0;
+  function rR() {
+    if (ri >= rounds.length) { showResult(); return; }
+    const b = rounds[ri];
+    gAns = false;
+    startRoundTimer();
+    gc.innerHTML = `<div class="gbox">
+      <div class="gtitle" style="color:var(--amber)">📻 ${b.name}</div>
+      <div class="band-hint-t">OBJETIVO: <strong>${b.target} ${b.unit}</strong> | RANGO: ${b.min}-${b.max} ${b.unit}</div>
+      <span class="freq-screen" id="fd">??? ${b.unit}</span>
+      <div class="needle-wrap" id="nw">
+        <div class="n-track"></div>
+        <div class="n-zone" id="nzone" style="left:${b.tz}%;width:${b.tw}%"></div>
+        <div class="needle" id="ndl" style="left:30%"></div>
+      </div>
+      <div class="tune-btns">
+        <button class="tbtn tbtn-r" id="tLL">◄◄</button>
+        <button class="tbtn tbtn-r" id="tL">◄</button>
+        <button class="tbtn tbtn-g" id="tR">►</button>
+        <button class="tbtn tbtn-g" id="tRR">►►</button>
+      </div>
+      <button class="bigbtn ba" id="conf">[ CONFIRMAR FRECUENCIA ]</button>
+    </div>
+    <div class="flash" id="fl"></div>
+    <div class="tipbox" id="tip"></div>
+    <button class="bigbtn bg" id="nxt" style="display:none">SIGUIENTE ▶</button>`;
+    nPos = 30;
+    function upd() {
+      const nd = document.getElementById('ndl'), fd = document.getElementById('fd');
+      if (nd) nd.style.left = nPos + '%';
+      if (fd) fd.textContent = Math.round(b.min + (nPos/100)*(b.max-b.min)) + ' ' + b.unit;
+    }
+    function mv(d) { nPos = Math.max(2, Math.min(98, nPos + d)); upd(); }
+    document.getElementById('tL').onclick = () => mv(-3);
+    document.getElementById('tR').onclick = () => mv(3);
+    document.getElementById('tLL').onclick = () => mv(-10);
+    document.getElementById('tRR').onclick = () => mv(10);
+    const ndl = document.getElementById('ndl'), nw = document.getElementById('nw');
+    const mm = e => {
+      if (!drag) return;
+      const wr = nw.getBoundingClientRect();
+      const cx = (e.clientX || e.touches[0].clientX);
+      nPos = Math.max(2, Math.min(98, sn + ((cx - sx) / wr.width) * 100));
+      upd();
+    };
+    const mu = () => { drag = false; };
+    ndl.addEventListener('mousedown', e => { drag = true; sx = e.clientX; sn = nPos; e.preventDefault(); });
+    ndl.addEventListener('touchstart', e => { drag = true; sx = e.touches[0].clientX; sn = nPos; }, {passive:true});
+    document.addEventListener('mousemove', mm);
+    document.addEventListener('touchmove', mm, {passive:true});
+    document.addEventListener('mouseup', mu);
+    document.addEventListener('touchend', mu);
+    upd();
+    document.getElementById('conf').onclick = () => {
+      if (gAns) return;
+      gAns = true;
+      clearInterval(timerID);
+      document.removeEventListener('mousemove', mm);
+      document.removeEventListener('touchmove', mm);
+      const tCenter = b.tz + b.tw/2, diff = Math.abs(nPos - tCenter), ok = diff < 7;
+      rRes.push(ok);
+      if (ok) {
+        gStreak++;
+        const p = addPts(35);
+        setFlash(document.getElementById('fl'), '¡SINTONIZADO! +'+p, 'f-ok');
+      } else {
+        setFlash(document.getElementById('fl'), '¡FUERA DE ZONA!', 'f-fail');
+        if (!loseLife()) return;
+      }
+      showTip(document.getElementById('tip'), b.hint);
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(ri, ok); ri++; rR(); };
+    };
+    startTimer(18, () => {
+      if (gAns) return;
+      gAns = true;
+      rRes.push(false);
+      setFlash(document.getElementById('fl'), '¡TIEMPO!', 'f-time');
+      showTip(document.getElementById('tip'), b.hint);
+      if (!loseLife()) return;
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(ri, false); ri++; rR(); };
+    });
+  }
+  rR();
+}
+
+/* ════════════════════════════════════════
+   JUEGO 3 — OSI
+════════════════════════════════════════ */
+const OSI = [
+  {num:7,name:'Aplicacion',col:'var(--red)'},
+  {num:6,name:'Presentacion',col:'var(--amber)'},
+  {num:5,name:'Sesion',col:'var(--amber2)'},
+  {num:4,name:'Transporte',col:'var(--green)'},
+  {num:3,name:'Red',col:'var(--cyan)'},
+  {num:2,name:'Enlace de Datos',col:'var(--magenta)'},
+  {num:1,name:'Fisica',col:'#7777ff'},
+];
+function initOSI(gc) {
+  const chips = shuffle([...OSI]);
+  const placed = {};
+  startRoundTimer();
+  gc.innerHTML = `<div class="gbox">
+    <div class="gtitle" style="color:var(--green)">MODELO OSI — ORDENA LAS 7 CAPAS</div>
+    <div class="gsub">> Arrastra cada capa al número correcto (7=Aplicación / 1=Física)</div>
+    <div class="osi-pool" id="pool"></div>
+    <div class="osi-layers" id="drops"></div>
+    <button class="osi-check" id="ckBtn">[ VERIFICAR ORDEN ]</button>
+  </div>
+  <div class="flash" id="fl"></div>
+  <div class="tipbox" id="tip"></div>
+  <button class="bigbtn bg" id="nxt" style="display:none">VER RESULTADO</button>`;
+  const drops = document.getElementById('drops');
+  OSI.forEach(l => {
+    const d = document.createElement('div');
+    d.className = 'osi-drop';
+    d.dataset.num = l.num;
+    d.id = 'odr' + l.num;
+    d.innerHTML = `<div class="osi-num">${l.num}</div><div class="osi-lbl" id="ol${l.num}">-- suelta aquí --</div>`;
+    d.addEventListener('dragover', e => { e.preventDefault(); d.classList.add('drag-over'); });
+    d.addEventListener('dragleave', () => d.classList.remove('drag-over'));
+    d.addEventListener('drop', e => {
+      e.preventDefault();
+      d.classList.remove('drag-over');
+      const cn = e.dataTransfer.getData('text');
+      const prev = Object.entries(placed).find(([,v]) => v === cn);
+      if (prev) {
+        delete placed[prev[0]];
+        document.getElementById('ol'+prev[0]).textContent = '-- suelta aquí --';
+        document.getElementById('odr'+prev[0]).classList.remove('placed');
+      }
+      placed[l.num] = cn;
+      d.classList.add('placed');
+      const el = document.getElementById('ol'+l.num);
+      el.innerHTML = '';
+      const oc = document.getElementById('oc-'+cn.replace(/\s/g,''));
+      const clone = document.createElement('span');
+      clone.className = 'osi-chip';
+      clone.textContent = cn;
+      if (oc) { clone.style.borderColor = oc.style.borderColor; clone.style.color = oc.style.color; }
+      clone.style.cursor = 'pointer';
+      clone.onclick = () => {
+        delete placed[l.num];
+        el.textContent = '-- suelta aquí --';
+        clone.remove();
+        d.classList.remove('placed');
+        if (oc) oc.style.display = '';
+      };
+      el.appendChild(clone);
+      if (oc) oc.style.display = 'none';
+    });
+    drops.appendChild(d);
+  });
+  const pool = document.getElementById('pool');
+  chips.forEach(c => {
+    const ch = document.createElement('div');
+    ch.className = 'osi-chip';
+    ch.id = 'oc-'+c.name.replace(/\s/g,'');
+    ch.textContent = c.name;
+    ch.draggable = true;
+    ch.style.borderColor = c.col;
+    ch.style.color = c.col;
+    ch.style.background = 'rgba(0,0,0,.4)';
+    ch.addEventListener('dragstart', e => e.dataTransfer.setData('text', c.name));
+    pool.appendChild(ch);
+  });
+  document.getElementById('ckBtn').onclick = () => {
+    gAns = true;
+    clearInterval(timerID);
+    let correct = 0;
+    OSI.forEach(l => {
+      const d = document.getElementById('odr'+l.num);
+      const ok = placed[l.num] === l.name;
+      if (ok) { correct++; d.classList.add('ok-drop'); } else d.classList.add('fail-drop');
+    });
+    const pct = correct / OSI.length;
+    rRes.push(pct >= 0.7);
+    const e = addPts(Math.round(correct * 20));
+    if (pct >= 1) { gStreak++; setFlash(document.getElementById('fl'), '¡PERFECTO! +'+e, 'f-ok'); }
+    else if (pct >= 0.7) { setFlash(document.getElementById('fl'), '¡OK! +'+e+' · '+correct+'/7 CORRECTAS', 'f-ok'); }
+    else { setFlash(document.getElementById('fl'), correct+'/7 — REPASA EL OSI', 'f-fail'); loseLife(); }
+    showTip(document.getElementById('tip'), 'OSI: 7-Aplicación, 6-Presentación, 5-Sesión, 4-Transporte, 3-Red, 2-Enlace, 1-Física.');
+    updateHUD();
+    const nb = document.getElementById('nxt');
+    nb.style.display = 'block';
+    nb.onclick = () => showResult();
+  };
+  startTimer(40, () => { if (!gAns) document.getElementById('ckBtn').click(); });
+}
+
+/* ════════════════════════════════════════
+   JUEGO 4 — CAZADOR DE SEÑALES 
+════════════════════════════════════════ */
+function initCatch(gc) {
+  gc.innerHTML = `<div class="gbox" style="padding:10px">
+    <div class="catch-hud">
+      <div class="cs"><span class="cs-n" id="cg">0</span><div class="cs-l">SEÑALES</div></div>
+      <div class="cs"><span class="cs-n" id="ct">30</span><div class="cs-l">TIEMPO</div></div>
+      <div class="cs"><span class="cs-n" id="cn" style="color:var(--red)">0</span><div class="cs-l">QRM</div></div>
+      <div class="cs"><span class="cs-n" id="cc" style="color:var(--cyan)">0</span><div class="cs-l">RACHA</div></div>
+    </div>
+    <canvas id="catch-cv" height="360" style="width:100%;height:360px;display:block;"></canvas>
+    <div style="font-family:var(--vt);font-size:1.1rem;color:var(--green3);text-align:center;margin-top:10px">
+      📡 +10  |  🌟 +25  |  ⚡ -5  |  🌪 -5  |  🛰 +10
+    </div>
+  </div>
+  <div class="flash" id="fl"></div>`;
+
+  const cv = document.getElementById('catch-cv');
+  if (!cv) return;
+
+  const container = cv.parentElement;
+  let W = container.clientWidth || 600;
+  let H = 360;
+  cv.width = W;
+  cv.height = H;
+  cv.style.width = '100%';
+  cv.style.height = H + 'px';
+
+  const ctx = cv.getContext('2d');
+  let sigs = [], caught = 0, bad = 0, streak = 0, active = true, gtime = 30;
+  let mx = W/2, my = H/2, ls = 0, si = 900;
+  let animId = null;
+  let resizeTimeout = null;
+
+  function resizeCanvas() {
+    const newW = container.clientWidth || 600;
+    if (newW !== W) {
+      W = newW;
+      cv.width = W;
+      cv.height = H;
+      mx = Math.min(mx, W);
+      my = Math.min(my, H);
+    }
+  }
+
+  const ro = new ResizeObserver(() => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(resizeCanvas, 100);
+  });
+  ro.observe(container);
+
+  const TY = [
+    {t:'good',e:'📡',c:'#00ff41',pts:10,l:'SEÑAL'},
+    {t:'good',e:'📻',c:'#00ffff',pts:10,l:'RADIO'},
+    {t:'good',e:'🛰',c:'#bf00ff',pts:10,l:'ISS'},
+    {t:'bad', e:'⚡',c:'#ff2020',pts:-5,l:'QRM'},
+    {t:'bad', e:'🌪',c:'#ff6b00',pts:-5,l:'QRN'},
+    {t:'bonus',e:'🌟',c:'#ffb000',pts:25,l:'DX!'},
+  ];
+
+  function spawnSignal() {
+    const t = TY[Math.floor(Math.random() * TY.length)];
+    sigs.push({
+      x: 40 + Math.random() * (W - 80),
+      y: -20,
+      vx: (Math.random() - 0.5) * 2.5,
+      vy: 1.8 + Math.random() * 2.5,
+      r: 22,
+      e: t.e,
+      c: t.c,
+      pts: t.pts,
+      l: t.l,
+      w: Math.random() * Math.PI * 2,
+      ws: 0.04 + Math.random() * 0.06,
+      sc: 1,
+      fa: 1,
+      caught: false,
+      rot: 0
+    });
+  }
+
+  let lt = 0;
+  function loop(ts) {
+    if (!active) return;
+    const dt = ts - lt;
+    lt = ts;
+
+    resizeCanvas();
+
+    ctx.fillStyle = '#000d00';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(0,50,0,.3)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    ls += dt;
+    if (ls > si) {
+      ls = 0;
+      spawnSignal();
+      si = Math.max(500, si - 8);
+    }
+
+    sigs = sigs.filter(s => {
+      if (s.caught) {
+        s.sc += 0.04;
+        s.fa -= 0.07;
+        return s.fa > 0;
+      }
+      s.w += s.ws;
+      s.x += s.vx + Math.sin(s.w) * 0.4;
+      s.y += s.vy;
+      s.rot += 0.02;
+
+      const dx = s.x - mx;
+      const dy = s.y - my;
+      if (Math.sqrt(dx*dx + dy*dy) < s.r + 20 && !s.caught) {
+        s.caught = true;
+        if (s.pts > 0) {
+          const e = addPts(s.pts);
+          caught++;
+          streak++;
+          document.getElementById('cg').textContent = caught;
+          document.getElementById('cc').textContent = streak;
+          setFlash(document.getElementById('fl'), '+'+s.pts+' '+s.l, 'f-ok');
+          playCatchGood();
+        } else {
+          gPts = Math.max(0, gPts + s.pts);
+          bad++;
+          streak = 0;
+          document.getElementById('cn').textContent = bad;
+          document.getElementById('cc').textContent = 0;
+          setFlash(document.getElementById('fl'), s.pts+' '+s.l, 'f-fail');
+          playCatchBad();
+        }
+        updateHUD();
+        return true;
+      }
+
+      if (s.y > H + 20) {
+        if (s.pts > 0) {
+          gPts = Math.max(0, gPts - 3);
+          updateHUD();
+        }
+        return false;
+      }
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      ctx.scale(s.sc, s.sc);
+      ctx.globalAlpha = s.fa;
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = s.c;
+      ctx.font = '28px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s.e, 0, 0);
+      ctx.restore();
+      return true;
+    });
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0,255,65,.7)';
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = 'rgba(0,255,65,.5)';
+    ctx.beginPath();
+    ctx.arc(mx, my, 24, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx - 34, my);
+    ctx.lineTo(mx - 26, my);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx + 26, my);
+    ctx.lineTo(mx + 34, my);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx, my - 34);
+    ctx.lineTo(mx, my - 26);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(mx, my + 26);
+    ctx.lineTo(mx, my + 34);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(0,255,65,.15)';
+    ctx.beginPath();
+    ctx.arc(mx, my, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    gtime -= dt / 1000;
+    document.getElementById('ct').textContent = Math.max(0, Math.ceil(gtime));
+
+    if (gtime <= 0) {
+      active = false;
+      clearInterval(timerID);
+      rRes.push(caught >= 8);
+      setFlash(document.getElementById('fl'), '¡CAPTURASTE ' + caught + ' SEÑALES!', 'f-info');
+      setTimeout(showResult, 1800);
+      return;
+    }
+
+    animId = requestAnimationFrame(loop);
+  }
+
+  function updatePointer(e) {
+    const rect = cv.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    mx = Math.max(0, Math.min(W, clientX - rect.left));
+    my = Math.max(0, Math.min(H, clientY - rect.top));
+  }
+
+  cv.addEventListener('mousemove', updatePointer);
+  cv.addEventListener('touchmove', updatePointer, { passive: false });
+  cv.addEventListener('touchstart', updatePointer, { passive: false });
+  cv.addEventListener('mouseleave', () => { mx = W/2; my = H/2; });
+
+  startRoundTimer();
+  active = true;
+  requestAnimationFrame(() => {
+    loop(performance.now());
+  });
+
+  return () => {
+    active = false;
+    if (animId) cancelAnimationFrame(animId);
+    ro.disconnect();
+    clearTimeout(resizeTimeout);
+  };
+}
+
+/* ════════════════════════════════════════
+   JUEGO 5 — MORSE
+════════════════════════════════════════ */
+const MORSE = {A:'·−',B:'−···',C:'−·−·',D:'−··',E:'·',F:'··−·',G:'−−·',H:'····',I:'··',J:'·−−−',K:'−·−',L:'·−··',M:'−−',N:'−·',O:'−−−',P:'·−−·',Q:'−−·−',R:'·−·',S:'···',T:'−',U:'··−',V:'···−',W:'·−−',X:'−··−',Y:'−·−−',Z:'−−··','0':'−−−−−','1':'·−−−−','2':'··−−−','3':'···−−','4':'····−','5':'·····','6':'−····','7':'−−···','8':'−−−··','9':'−−−−·'};
+const ME = Object.entries(MORSE);
+
+function initMorse(gc) {
+  const rounds = shuffle(ME).slice(0,8);
+  buildDots(rounds.length);
+  let ri = 0;
+  function rR() {
+    if (ri >= rounds.length) { showResult(); return; }
+    const [letter, code] = rounds[ri];
+    gAns = false;
+    startRoundTimer();
+    const wrongs = shuffle(Object.keys(MORSE).filter(k => k !== letter)).slice(0,11);
+    const allOpts = shuffle([letter, ...wrongs]);
+    gc.innerHTML = `<div class="gbox">
+      <div class="gtitle" style="color:var(--amber)">📡 DECODIFICA MORSE · ${ri+1}/${rounds.length}</div>
+      <div class="gsub">> ¿Qué letra o número es este código CW?</div>
+      <div class="morse-disp">${code}</div>
+      <div class="mkeys" id="mkeys"></div>
+      <details style="margin-top:8px"><summary style="font-family:var(--vt);font-size:1rem;color:var(--green3);cursor:pointer">[TABLA REFERENCIA]</summary>
+      <div class="mref" id="mref"></div></details>
+    </div>
+    <div class="flash" id="fl"></div>
+    <div class="tipbox" id="tip"></div>
+    <button class="bigbtn ba" id="nxt" style="display:none">SIGUIENTE ▶</button>`;
+    const kg = document.getElementById('mkeys');
+    allOpts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'mkey';
+      b.textContent = opt;
+      b.onclick = () => {
+        if (gAns) return;
+        gAns = true;
+        clearInterval(timerID);
+        const ok = opt === letter;
+        if (ok) {
+          b.classList.add('sel');
+          gStreak++;
+          const p = addPts(28);
+          rRes.push(true);
+          setFlash(document.getElementById('fl'), '·−· +'+p+' ¡CORRECTO!', 'f-ok');
+        } else {
+          b.classList.add('wkey');
+          kg.querySelectorAll('.mkey').forEach(x => { if (x.textContent === letter) x.classList.add('sel'); });
+          rRes.push(false);
+          setFlash(document.getElementById('fl'), 'ERA: '+letter+' ('+code+')', 'f-fail');
+          if (!loseLife()) return;
+        }
+        showTip(document.getElementById('tip'), `"${letter}" en Morse = ${code}. El código Morse fue inventado por Samuel Morse en 1837.`);
+        updateHUD();
+        const nb = document.getElementById('nxt');
+        nb.style.display = 'block';
+        nb.onclick = () => { updDot(ri, ok); ri++; rR(); };
+      };
+      kg.appendChild(b);
+    });
+    const mref = document.getElementById('mref');
+    ME.forEach(([l,c]) => {
+      const d = document.createElement('div');
+      d.className = 'mref-i';
+      d.innerHTML = `<span>${l}</span>${c}`;
+      mref.appendChild(d);
+    });
+    startTimer(14, () => {
+      if (gAns) return;
+      gAns = true;
+      kg.querySelectorAll('.mkey').forEach(x => { if (x.textContent === letter) x.classList.add('sel'); });
+      rRes.push(false);
+      setFlash(document.getElementById('fl'), '¡TIEMPO! ERA: '+letter, 'f-time');
+      if (!loseLife()) return;
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(ri, false); ri++; rR(); };
+    });
+  }
+  rR();
+}
+
+/* ════════════════════════════════════════
+   JUEGO 6 — MODOS
+════════════════════════════════════════ */
+const MODOS_SC = [
+  {s:'La radio FM 100.7 transmite música a millones de oyentes. No pueden responder.',ans:'SIMPLEX',tip:'<strong>Simplex</strong>: un solo sentido permanente. Un transmisor, muchos receptores.'},
+  {s:'Dustin presiona PTT en su radio Atlas para hablar con Suzie. Mientras habla no la escucha.',ans:'HALF-DUPLEX',tip:'<strong>Half-duplex</strong>: ambos sentidos pero NO simultáneo. PTT = Push-To-Talk.'},
+  {s:'Dustin y Suzie hablan y se escuchan al mismo tiempo en la escena final de Stranger Things.',ans:'FULL-DUPLEX',tip:'<strong>Full-duplex</strong> en la serie es inexacto para el equipo Atlas. Requiere 2 frecuencias.'},
+  {s:'Un operador y un radioaficionado se turnan para hablar. Uno habla, el otro escucha.',ans:'HALF-DUPLEX',tip:'El QSO clásico es <strong>half-duplex</strong>. Se dice "cambio" o "over".'},
+  {s:'Una llamada telefónica: ambos hablan y escuchan al mismo tiempo.',ans:'FULL-DUPLEX',tip:'El teléfono usa <strong>full-duplex</strong> con dos frecuencias separadas.'},
+  {s:'Mensaje de emergencia de la Cruz Roja transmitido a todas las zonas. No pueden responder.',ans:'SIMPLEX',tip:'Transmisión de emergencia unidireccional = <strong>Simplex</strong>.'},
+  {s:'Los astronautas de la ISS hablan con escuelas argentinas en tiempo real.',ans:'FULL-DUPLEX',tip:'Los contactos ARISS desde la <strong>ISS</strong> son full-duplex. Usan VHF/UHF.'},
+  {s:'Un repetidor VHF recibe en una frecuencia y retransmite en otra al mismo tiempo.',ans:'FULL-DUPLEX',tip:'Los repetidores son full-duplex: reciben y transmiten simultáneamente.'},
+];
+const MODO_T = [
+  {name:'SIMPLEX',icon:'📢',hint:'Un sentido',c:'var(--amber)'},
+  {name:'HALF-DUPLEX',icon:'🔄',hint:'Alterno PTT',c:'var(--green)'},
+  {name:'FULL-DUPLEX',icon:'📞',hint:'Simultáneo',c:'var(--cyan)'},
+];
+function initModos(gc) {
+  const rounds = shuffle([...MODOS_SC]).slice(0,7);
+  buildDots(rounds.length);
+  let ri = 0;
+  function rR() {
+    if (ri >= rounds.length) { showResult(); return; }
+    const r = rounds[ri];
+    gAns = false;
+    startRoundTimer();
+    gc.innerHTML = `<div class="gbox">
+      <div class="gtitle" style="color:var(--magenta)">📶 MODO DE TRANSMISIÓN · ${ri+1}/${rounds.length}</div>
+      <div class="mod-scene">${r.s}</div>
+      <div class="gsub">> ¿Qué modo de transmisión es?</div>
+      <div class="mod-cards" id="mcards"></div>
+    </div>
+    <div class="flash" id="fl"></div>
+    <div class="tipbox" id="tip"></div>
+    <button class="bigbtn bm" id="nxt" style="display:none">SIGUIENTE ▶</button>`;
+    const mc = document.getElementById('mcards');
+    MODO_T.forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'mcard';
+      d.style.borderColor = m.c;
+      d.innerHTML = `<span class="mcard-icon">${m.icon}</span><div class="mcard-name" style="color:${m.c}">${m.name}</div><div class="mcard-hint">${m.hint}</div>`;
+      d.onclick = () => {
+        if (gAns) return;
+        gAns = true;
+        clearInterval(timerID);
+        const ok = m.name === r.ans;
+        mc.querySelectorAll('.mcard').forEach(c => { c.style.pointerEvents = 'none'; c.style.opacity = '.35'; });
+        d.style.opacity = '1';
+        if (ok) {
+          d.classList.add('csel');
+          gStreak++;
+          const p = addPts(32);
+          rRes.push(true);
+          setFlash(document.getElementById('fl'), '📶 +'+p+' ¡CORRECTO!', 'f-ok');
+        } else {
+          d.classList.add('wsel');
+          mc.querySelectorAll('.mcard').forEach(c => {
+            if (c.querySelector('.mcard-name').textContent === r.ans) {
+              c.classList.add('csel');
+              c.style.opacity = '1';
+            }
+          });
+          rRes.push(false);
+          setFlash(document.getElementById('fl'), 'ERA: '+r.ans, 'f-fail');
+          if (!loseLife()) return;
+        }
+        showTip(document.getElementById('tip'), r.tip);
+        updateHUD();
+        const nb = document.getElementById('nxt');
+        nb.style.display = 'block';
+        nb.onclick = () => { updDot(ri, ok); ri++; rR(); };
+      };
+      mc.appendChild(d);
+    });
+    startTimer(15, () => {
+      if (gAns) return;
+      gAns = true;
+      mc.querySelectorAll('.mcard').forEach(c => {
+        c.style.pointerEvents = 'none';
+        if (c.querySelector('.mcard-name').textContent === r.ans) c.classList.add('csel');
+        else c.style.opacity = '.35';
+      });
+      rRes.push(false);
+      setFlash(document.getElementById('fl'), '¡TIEMPO! ERA: '+r.ans, 'f-time');
+      if (!loseLife()) return;
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(ri, false); ri++; rR(); };
+    });
+  }
+  rR();
+}
+
+/* ════════════════════════════════════════
+   JUEGO 7 — CÓDIGO Q
+════════════════════════════════════════ */
+const QCODE = [
+  {q:'¿Qué significa "QRM" en código Q?', opts:['Interferencia de otras estaciones','Ruido atmosférico','Señal muy débil','Cambio a transmisión'], ans:0, tip:'<strong>QRM</strong> = interferencia causada por otras estaciones.'},
+  {q:'¿Qué significa "QSL"?', opts:['¿Recibiste?','Confirmo recepción','Cambio de frecuencia','Fin de transmisión'], ans:1, tip:'<strong>QSL</strong> = "Confirmo recepción".'},
+  {q:'¿Qué significa "73" en radioafición?', opts:['Saludos cordiales','Fin de la transmisión','Cambio de frecuencia','Interferencia'], ans:0, tip:'<strong>73</strong> = "saludos cordiales" o "mejores deseos".'},
+  {q:'¿Qué significa "QRN"?', opts:['Interferencia de otras estaciones','Ruido atmosférico','Señal muy débil','Cambio a recepción'], ans:1, tip:'<strong>QRN</strong> = ruido atmosférico o estática.'},
+  {q:'¿Qué significa "QSO"?', opts:['Comunicación entre dos estaciones','Solicitar repetición','Cambio de frecuencia','Identificación'], ans:0, tip:'<strong>QSO</strong> = comunicación o contacto entre dos estaciones.'},
+  {q:'¿Qué significa "QRZ"?', opts:['¿Quién me llama?','Cambio a transmisión','Fin de la comunicación','Interferencia'], ans:0, tip:'<strong>QRZ</strong> = "¿Quién me llama?"'},
+  {q:'¿Qué significa "QSY"?', opts:['Cambiar de frecuencia','Confirmar recepción','Fin de la transmisión','Ruido'], ans:0, tip:'<strong>QSY</strong> = "Cambiar de frecuencia".'},
+  {q:'¿Qué significa "QTH"?', opts:['Ubicación geográfica','Frecuencia','Potencia','Antena'], ans:0, tip:'<strong>QTH</strong> = localización geográfica.'},
+  {q:'¿Qué significa "CQ"?', opts:['Llamada general','Cambio de frecuencia','Confirmar recepción','Fin de la transmisión'], ans:0, tip:'<strong>CQ</strong> = llamada general a cualquier estación.'},
+  {q:'¿Qué significa "QSB"?', opts:['Desvanecimiento de la señal','Interferencia','Ruido','Cambio de frecuencia'], ans:0, tip:'<strong>QSB</strong> = desvanecimiento de la señal (fading).'},
+];
+function initQcode(gc) {
+  const qs = shuffle([...QCODE]).slice(0,8);
+  buildDots(qs.length);
+  let qi = 0;
+  function rQ() {
+    if (qi >= qs.length) { showResult(); return; }
+    const q = qs[qi];
+    gAns = false;
+    startRoundTimer();
+    gc.innerHTML = `<div class="gbox">
+      <div class="gtitle" style="color:var(--cyan)">📟 CÓDIGO Q · ${qi+1}/${qs.length}</div>
+      <div class="qcode-scene">${q.q}</div>
+      <div class="qcode-options" id="qopts"></div>
+    </div>
+    <div class="flash" id="fl"></div>
+    <div class="tipbox" id="tip"></div>
+    <button class="bigbtn bc" id="nxt" style="display:none">SIGUIENTE ▶</button>`;
+    const og = document.getElementById('qopts');
+    shuffle(q.opts.map((t,i) => ({t,i}))).forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'qcode-opt';
+      b.textContent = o.t;
+      b.onclick = () => {
+        if (gAns) return;
+        gAns = true;
+        clearInterval(timerID);
+        document.querySelectorAll('.qcode-opt').forEach(x => x.style.pointerEvents = 'none');
+        const ok = o.i === q.ans;
+        if (ok) {
+          b.classList.add('correct');
+          gStreak++;
+          const p = addPts(30);
+          rRes.push(true);
+          setFlash(document.getElementById('fl'), '+'+p+' ¡CORRECTO!', 'f-ok');
+        } else {
+          b.classList.add('wrong');
+          og.querySelectorAll('.qcode-opt').forEach(x => { if (x.textContent === q.opts[q.ans]) x.classList.add('correct'); });
+          rRes.push(false);
+          setFlash(document.getElementById('fl'), 'INCORRECTO - 0 PTS', 'f-fail');
+          if (!loseLife()) return;
+        }
+        showTip(document.getElementById('tip'), q.tip);
+        updateHUD();
+        const nb = document.getElementById('nxt');
+        nb.style.display = 'block';
+        nb.onclick = () => { updDot(qi, ok); qi++; rQ(); };
+      };
+      og.appendChild(b);
+    });
+    startTimer(14, () => {
+      if (gAns) return;
+      gAns = true;
+      og.querySelectorAll('.qcode-opt').forEach(x => {
+        x.style.pointerEvents = 'none';
+        if (x.textContent === q.opts[q.ans]) x.classList.add('correct');
+      });
+      rRes.push(false);
+      setFlash(document.getElementById('fl'), '¡TIEMPO! - 0 PTS', 'f-time');
+      showTip(document.getElementById('tip'), q.tip);
+      if (!loseLife()) return;
+      updateHUD();
+      const nb = document.getElementById('nxt');
+      nb.style.display = 'block';
+      nb.onclick = () => { updDot(qi, false); qi++; rQ(); };
+    });
+  }
+  rQ();
+}
+
+// ─── INICIALIZAR ───
+updateMenuStats();
+musicAllowed = true;
+if (soundEnabled && document.getElementById('sc-menu').classList.contains('active')) {
+  ensureAudio();
+}
+</script>
+</body>
+</html>
